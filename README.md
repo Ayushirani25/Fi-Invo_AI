@@ -1,33 +1,48 @@
 # FinPilot AI
-Accounts-payable MVP: PDF upload, rule-based extraction, checks, human review, audit trail, optional Gemini explanation — with a built-in web dashboard.
 
-## Run
-    python -m venv venv
-    .\venv\Scripts\Activate.ps1
-    python -m pip install -r requirements.txt
-    python seed.py
-    uvicorn app.main:app --reload
+FinPilot AI is a small accounts payable project. You upload an invoice PDF, it reads the details, runs a few checks and sends the invoice to a person for the final decision. Every action is saved in a history log.
 
-Then open **http://127.0.0.1:8000** — the SPA dashboard is served by the API itself (no second server needed).
+## How to run
 
-The old Streamlit dashboard still works too: `streamlit run dashboard.py` (second terminal).
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python seed.py
+uvicorn app.main:app --reload
+```
 
-Optional AI: copy `.env.example` to `.env` and add your GEMINI_API_KEY (never commit it). Use synthetic data only.
+Open http://127.0.0.1:8000 to use the dashboard. The API serves it, so you don't need a second server. The older Streamlit dashboard also works: run `streamlit run dashboard.py` in another terminal.
 
-## Demo
-1. Dashboard → **Upload & Review** → drop `sample_data/clean_invoice.pdf`: status pending_review. Approve it.
-2. Drop `sample_data/exception_invoice.pdf`: status exception (PO total differs). Explain, then reject with a note.
-3. **Invoices** tab: filter by status, search, click a row for checks, AI explanation and audit trail.
+For AI explanations, copy `.env.example` to `.env` and add your Gemini API key. This is optional. Please use only dummy data.
 
-## API highlights
-- `POST /workflow/process` — upload + extract + validate in one call
-- `GET /invoices?status=` — status filter; `GET /invoices/stats` — counts by status
-- `GET /workflow/{id}/checks | explain | history`, `POST /workflow/{id}/review`
+## Try it
 
-## Extraction & checks
-Extraction handles multiple label aliases (Invoice/Bill No, Vendor/Supplier/Billed By, Sub Total/Net Amount, Grand Total, Dated, …), several date formats, comma thousands separators and `/-` suffixes.
-Checks: GSTIN format + state code, vendor master match, duplicate invoice number (normalised), amount sanity, future-date guard, PO total/vendor match, and taxable + tax = total arithmetic.
+1. Go to **Upload & Review** and add `sample_data/clean_invoice.pdf`. It should show `pending_review`. Approve it.
+2. Add `sample_data/exception_invoice.pdf`. It should show `exception` because the total doesn't match the purchase order. Read the explanation, then reject it with a note.
+3. Open the **Invoices** tab to search, filter by status and see the checks and history of any invoice.
 
-## Limitations
-Text PDFs with `Label: value` lines only (no OCR). PO matching compares vendor and total, not line items.
-GSTIN check is format + state code only. No login; reviewer name is typed in.
+## Checks
+
+- GSTIN format and state code
+- Vendor is in the vendor list
+- Duplicate invoice number
+- Amounts make sense, and taxable amount plus tax equals the total
+- Invoice date is not in the future
+- Vendor and total match the purchase order
+
+## Main API routes
+
+- `POST /workflow/process`: upload, read and check an invoice
+- `GET /invoices?status=`: list invoices by status
+- `GET /invoices/stats`: count of invoices by status
+- `GET /workflow/{id}/checks`, `/explain` and `/history`
+- `POST /workflow/{id}/review`: approve, reject or ask for correction
+
+## What it can't do yet
+
+- It can't read scanned PDFs or images.
+- It works only when the invoice fields are clearly labelled.
+- It compares the PO total, not individual items.
+- It checks the GSTIN's format, not whether it is registered.
+- There is no login. The reviewer types their name.
