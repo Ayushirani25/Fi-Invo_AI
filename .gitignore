@@ -1,7 +1,30 @@
+# --- Python ---
 venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Secrets / env ---
 .env
+
+# --- App data (runtime) ---
 uploads/
 finpilot.db
-__pycache__/
+*.db
 server.log
-.claude/
+*.log
+logs/
+
+# --- Editor / OS junk ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Build artifacts ---
+dist/
+build/
