@@ -1,0 +1,98 @@
+/* ---------- Login page ---------- */
+.login-body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(212, 175, 55, 0.09), transparent 50%),
+    radial-gradient(ellipse at 85% 85%, rgba(212, 175, 55, 0.06), transparent 50%),
+    var(--bg);
+}
+
+.login-wrap {
+  display: flex;
+  align-items: stretch;
+  width: min(880px, 94vw);
+  min-height: 540px;
+  background: linear-gradient(180deg, #13110c, var(--surface) 55%);
+  border: 1px solid #3d3116;
+  border-radius: 20px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    0 0 40px rgba(212, 175, 55, 0.08);
+  overflow: hidden;
+}
+
+.login-card {
+  flex: 1;
+  padding: 44px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.brand.center { justify-content: center; margin-bottom: 26px; }
+.brand.center h1, .brand.center p { text-align: center; }
+
+.login-card h2 { font-size: 22px; margin-bottom: 4px; }
+.login-card .muted { margin-bottom: 22px; }
+
+.login-form label, #login-form label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 14px 0 6px;
+}
+#login-form input { width: 100%; }
+#login-form .btn.full { width: 100%; margin-top: 22px; padding: 12px; font-size: 14px; }
+
+.form-error {
+  margin-top: 12px;
+  color: var(--bad);
+  font-size: 13px;
+  background: rgba(229, 72, 77, 0.12);
+  border: 1px solid rgba(229, 72, 77, 0.35);
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+.muted.small { margin-top: 22px; font-size: 12px; line-height: 1.7; }
+.muted.small code {
+  background: #0a0906;
+  border: 1px solid #3a3014;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 11px;
+  color: var(--accent-2);
+}
+
+.login-art {
+  width: 46%;
+  background:
+    radial-gradient(ellipse at 70% 25%, rgba(212, 175, 55, 0.12), transparent 60%),
+    linear-gradient(160deg, #1a1509 0%, #241c08 100%);
+  border-left: 1px solid #3d3116;
+  display: grid;
+  place-items: center;
+}
+.login-art svg { width: 78%; height: auto; }
+
+@media (max-width: 760px) {
+  .login-art { display: none; }
+  .login-card { padding: 34px 26px; }
+}
+
+/* reuse hero animations for the login art */
+.login-art .coin { animation: bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.login-art .coin.c2 { animation-delay: -1.1s; animation-duration: 2.7s; }
+.login-art .coin.c3 { animation-delay: -2s; animation-duration: 3.8s; }
+.login-art .token { transform-box: fill-box; transform-origin: 124px 102px; }
+.login-art .token.t1 { animation: orbit 8s linear infinite; }
+.login-art .token.t2 { animation: orbit 8s linear infinite reverse; animation-delay: -4s; }
+.login-art .seal { transform-box: fill-box; transform-origin: center; animation: sealPop 4s ease-in-out infinite; }
+.login-art .doc rect { animation: docGlow 4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .login-art .coin, .login-art .token, .login-art .seal, .login-art .doc rect { animation: none; }
+}

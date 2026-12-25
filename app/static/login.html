@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — FinPilot AI</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/login.css" />
+</head>
+<body class="login-body">
+  <main class="login-wrap">
+    <section class="login-card">
+      <div class="brand center">
+        <span class="logo">₹</span>
+        <div>
+          <h1>FinPilot AI</h1>
+          <p>Accounts-Payable Automation</p>
+        </div>
+      </div>
+
+      <h2>Sign in</h2>
+      <p class="muted" id="login-hint">Use your reviewer credentials to continue.</p>
+
+      <form id="login-form" autocomplete="on">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="e.g. demo" required maxlength="50" />
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" required maxlength="200" />
+        <button type="submit" class="btn primary full" id="login-btn">Sign in</button>
+        <p class="form-error" id="login-error" hidden></p>
+      </form>
+
+      <p class="muted small">
+        First run? Create the demo account:<br/>
+        <code>venv\Scripts\python create_user.py</code>
+      </p>
+    </section>
+
+    <!-- Side art: invoice + coins, consistent with the dashboard hero -->
+    <aside class="login-art" aria-hidden="true">
+      <svg viewBox="0 0 240 240">
+        <g class="coin c1">
+          <circle cx="42" cy="52" r="15" fill="#d4af37"/>
+          <circle cx="42" cy="52" r="10.5" fill="none" stroke="#060606" stroke-width="1.8" opacity="0.55"/>
+          <text x="42" y="57.5" text-anchor="middle" font-size="14" font-weight="700" fill="#060606">₹</text>
+        </g>
+        <g class="coin c2">
+          <circle cx="204" cy="120" r="11" fill="#d4af37"/>
+          <circle cx="204" cy="120" r="7.2" fill="none" stroke="#060606" stroke-width="1.5" opacity="0.55"/>
+          <text x="204" y="124.5" text-anchor="middle" font-size="10" font-weight="700" fill="#060606">₹</text>
+        </g>
+        <g class="coin c3">
+          <circle cx="52" cy="180" r="10" fill="#e8e4e0"/>
+          <text x="52" y="184" text-anchor="middle" font-size="10" font-weight="700" fill="#060606">%</text>
+        </g>
+        <g class="token t1"><circle cx="0" cy="0" r="6" fill="none" stroke="#f1d97b" stroke-width="2.2"/><circle cx="0" cy="0" r="2" fill="#f1d97b"/></g>
+        <g class="token t2"><rect x="-5" y="-5" width="10" height="10" rx="2.5" fill="none" stroke="#e8e4e0" stroke-width="2.2"/></g>
+        <g class="doc">
+          <rect x="82" y="42" width="84" height="120" rx="10" fill="#171410" stroke="#d4af37" stroke-width="2.4"/>
+          <rect x="96" y="60" width="42" height="8" rx="4" fill="#d4af37" opacity="0.9"/>
+          <rect x="96" y="78" width="56" height="6" rx="3" fill="#9d9179" opacity="0.55"/>
+          <rect x="96" y="92" width="56" height="6" rx="3" fill="#9d9179" opacity="0.4"/>
+          <rect x="96" y="106" width="46" height="6" rx="3" fill="#9d9179" opacity="0.4"/>
+          <rect x="96" y="128" width="56" height="6" rx="3" fill="#f1d97b" opacity="0.7"/>
+          <rect x="96" y="142" width="36" height="6" rx="3" fill="#e8e4e0" opacity="0.6"/>
+        </g>
+        <g class="seal">
+          <circle cx="166" cy="146" r="17" fill="#060606" stroke="#f1d97b" stroke-width="2.6"/>
+          <path d="M158 146 l6 6 l10 -11" fill="none" stroke="#f1d97b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>
+    </aside>
+  </main>
+
+  <script src="/static/js/login.js"></script>
+</body>
+</html>
