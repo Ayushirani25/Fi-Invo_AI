@@ -11,4 +11,5 @@ class Invoice(Base):
     total_amount = Column(Numeric(12, 2), nullable=False)
     tax_amount = Column(Numeric(12, 2), nullable=False)
     status = Column(String(30), default="uploaded", nullable=False)
+    created_by = Column(String(50), nullable=True, index=True)  # username of the uploader
     created_at = Column(DateTime(timezone=True), server_default=func.now())

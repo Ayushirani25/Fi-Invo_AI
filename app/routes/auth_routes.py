@@ -43,6 +43,24 @@ def login(body: Credentials, db: Session = Depends(get_db)):
     return {"token": auth.issue_token(user), "username": user.username, "name": user.name, "role": user.role}
 
 
+class SignupBody(BaseModel):
+    username: str = Field(min_length=3, max_length=50, pattern=r"^[a-zA-Z0-9._-]+$")
+    name: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=6, max_length=200)
+
+
+@router.post("/signup", status_code=201)
+def signup(body: SignupBody, db: Session = Depends(get_db)):
+    username = body.username.strip().lower()
+    if db.get(User, username) is not None:
+        raise HTTPException(status_code=409, detail="That username is already taken")
+    try:
+        user = auth.create_user(db, username, body.name, body.password)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return {"token": auth.issue_token(user), "username": user.username, "name": user.name, "role": user.role}
+
+
 @router.post("/logout")
 def logout(request: Request, user: User = Depends(current_user)):
     auth.revoke_token(request.headers.get("Authorization", "").removeprefix("Bearer "))

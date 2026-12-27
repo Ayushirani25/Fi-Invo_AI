@@ -73,14 +73,62 @@
         </svg>
       </div>
 
-      <div class="stat-grid">
+      <!-- Getting-started guide: shown instead of stats until the first invoice is uploaded -->
+      <div id="getting-started" hidden>
+        <div class="gs-card">
+          <h2>👋 Welcome to FinPilot AI</h2>
+          <p class="gs-lede">
+            FinPilot is an <strong>accounts-payable automation platform</strong>. Instead of manually
+            reading invoices and typing data into spreadsheets, you upload the invoice PDF and the
+            platform does the rest — extraction, validation and a permanent audit trail.
+          </p>
+
+          <div class="gs-steps">
+            <div class="gs-step">
+              <span class="gs-num">1</span>
+              <div>
+                <h4>Upload an invoice</h4>
+                <p>Go to <strong>Upload &amp; Review</strong> and drop a text-based PDF (max 5 MB). Sample PDFs are in the <code>sample_data</code> folder of the project.</p>
+              </div>
+            </div>
+            <div class="gs-step">
+              <span class="gs-num">2</span>
+              <div>
+                <h4>AI extracts &amp; validates</h4>
+                <p>FinPilot reads the vendor, GSTIN, dates, amounts and tax, then runs AP checks — GST math, duplicate detection, purchase-order matching and more.</p>
+              </div>
+            </div>
+            <div class="gs-step">
+              <span class="gs-num">3</span>
+              <div>
+                <h4>Review the result</h4>
+                <p>Each check shows PASS or FAIL with details. Approve, reject or request a correction, with an optional note.</p>
+              </div>
+            </div>
+            <div class="gs-step">
+              <span class="gs-num">4</span>
+              <div>
+                <h4>Track it on the dashboard</h4>
+                <p>Every invoice and decision appears here — status stats, a breakdown chart and a click-through audit trail per invoice.</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="gs-note">
+            The dashboard stats and history will appear here once you process your first invoice.
+          </p>
+          <button class="btn primary" id="gs-upload-btn">Upload your first invoice →</button>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="dashboard-stats" hidden>
         <div class="stat-card"><span class="stat-num" id="stat-total">–</span><span class="stat-label">Total Invoices</span></div>
         <div class="stat-card ok"><span class="stat-num" id="stat-approved">–</span><span class="stat-label">Approved</span></div>
         <div class="stat-card warn"><span class="stat-num" id="stat-pending">–</span><span class="stat-label">Pending Review</span></div>
         <div class="stat-card bad"><span class="stat-num" id="stat-exception">–</span><span class="stat-label">Exceptions</span></div>
       </div>
 
-      <div class="panel-grid">
+      <div class="panel-grid" id="dashboard-panels" hidden>
         <div class="panel">
           <h3>Status Breakdown</h3>
           <canvas id="chart-status" width="360" height="240"></canvas>
@@ -129,7 +177,7 @@
           <h4>Extracted Fields</h4>
           <table class="tbl kv" id="fields-table"></table>
           <div class="review-actions">
-            <input type="text" id="reviewer" placeholder="Reviewer name" />
+            <input type="text" id="reviewer" placeholder="Reviewer" readonly title="Reviews are recorded under the signed-in user" />
             <select id="action">
               <option value="approved">Approve</option>
               <option value="rejected">Reject</option>

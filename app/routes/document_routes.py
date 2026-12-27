@@ -2,9 +2,11 @@ import uuid
 from pathlib import Path
 
 import pymupdf
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
-router = APIRouter(prefix="/documents", tags=["Invoice Documents"])
+from app.routes.auth_routes import current_user
+
+router = APIRouter(prefix="/documents", tags=["Invoice Documents"], dependencies=[Depends(current_user)])
 
 UPLOAD_DIR = Path("uploads")
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB

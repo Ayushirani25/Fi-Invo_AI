@@ -385,3 +385,61 @@ input:focus, select:focus { outline: none; border-color: var(--accent); box-shad
 @media (prefers-reduced-motion: reduce) {
   .coin, .token, .seal, .doc rect, .dz-doc, .dz-line, .dz-arrow, .dz-icon text { animation: none; }
 }
+
+/* ---------- Getting-started guide (new users, before first invoice) ---------- */
+.gs-card {
+  background:
+    radial-gradient(ellipse at 85% 10%, rgba(212, 175, 55, 0.10), transparent 55%),
+    linear-gradient(180deg, #13110c, var(--surface) 60%);
+  border: 1px solid #3d3116;
+  border-radius: 16px;
+  padding: 34px 38px;
+  animation: fadeIn 0.25s ease;
+}
+.gs-card h2 {
+  font-size: 24px; margin-bottom: 10px;
+  background: linear-gradient(180deg, #f6e27a, #d4af37 55%, #9c7c22);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.gs-lede { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 640px; margin-bottom: 26px; }
+.gs-lede strong { color: var(--text); }
+
+.gs-steps {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media (max-width: 760px) { .gs-steps { grid-template-columns: 1fr; } }
+
+.gs-step {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: rgba(212, 175, 55, 0.05);
+  border: 1px solid #33290f;
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.gs-num {
+  flex-shrink: 0;
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f6e27a, #d4af37);
+  color: #060606;
+  font-weight: 700; font-size: 14px;
+}
+.gs-step h4 { font-size: 14px; margin-bottom: 4px; color: var(--text); }
+.gs-step p { color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.gs-step code {
+  background: #0a0906;
+  border: 1px solid #3a3014;
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 11px;
+  color: var(--accent-2);
+}
+
+.gs-note { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+.gs-note::before { content: "✦ "; color: var(--accent); }

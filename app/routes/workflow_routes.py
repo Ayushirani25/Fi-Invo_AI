@@ -32,7 +32,7 @@ def find(db: Session, invoice_id: int) -> Invoice:
 
 
 @router.post("/process", status_code=201)
-async def process(file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def process(file: UploadFile = File(...), db: Session = Depends(get_db), user: User = Depends(current_user)):
     """Upload, extract, save and check an invoice in one call."""
     document = await upload_invoice(file)
     fields = extract_fields(document["extracted_text"])
@@ -41,7 +41,7 @@ async def process(file: UploadFile = File(...), db: Session = Depends(get_db)):
     except ValidationError as error:
         bad = [str(e["loc"][0]) for e in error.errors()]
         raise HTTPException(422, {"message": "Missing or invalid fields", "fields": bad, "extracted": fields})
-    invoice = Invoice(**data.model_dump())
+    invoice = Invoice(**data.model_dump(), created_by=user.username)
     db.add(invoice)
     try:
         db.flush()
@@ -85,16 +85,38 @@ def explanation(invoice_id: int, db: Session = Depends(get_db)):
     return explain(results)
 
 
+REVIEWER_ROLES = {"reviewer", "admin"}
+
+
+def require_reviewer(user) -> None:
+    if user.role not in REVIEWER_ROLES:
+        raise HTTPException(403, f"Role '{user.role}' cannot review invoices")
+
+
 @router.post("/{invoice_id}/review")
-def review(invoice_id: int, body: Review, db: Session = Depends(get_db)):
+def review(
+    invoice_id: int,
+    body: Review,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+):
+    require_reviewer(user)
     invoice = find(db, invoice_id)
     if invoice.status in ("approved", "rejected"):
         raise HTTPException(409, f"Invoice is already {invoice.status}")
+    # The reviewer identity always comes from the signed-in session, so nobody
+    # can approve under someone else's name by typing it in.
+    reviewer = user.name or user.username
+    if body.reviewer.strip().casefold() != reviewer.strip().casefold():
+        raise HTTPException(
+            403,
+            f"Reviewer name does not match the signed-in user ({reviewer}); sign in as the reviewer to approve",
+        )
     needs_note = body.action != "approved" or invoice.status != "pending_review"
     if needs_note and not body.note.strip():
         raise HTTPException(422, "A note is required for this action")
     invoice.status = body.action
-    db.add(AuditLog(invoice_id=invoice.id, action=body.action, actor=body.reviewer, note=body.note))
+    db.add(AuditLog(invoice_id=invoice.id, action=body.action, actor=reviewer, note=body.note))
     db.commit()
     return {"invoice_id": invoice.id, "status": invoice.status}
 

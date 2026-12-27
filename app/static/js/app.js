@@ -126,14 +126,22 @@ function drawStatusChart(byStatus) {
 
 async function loadDashboard() {
   try {
-    const stats = await api("/invoices/stats");
+    const stats = await api("/invoices/stats?mine=true");
+
+    // New accounts (no invoices yet) get the getting-started guide instead of empty stats.
+    const hasInvoices = stats.total > 0;
+    $("#getting-started").hidden = hasInvoices;
+    $("#dashboard-stats").hidden = !hasInvoices;
+    $("#dashboard-panels").hidden = !hasInvoices;
+    if (!hasInvoices) return;
+
     $("#stat-total").textContent = stats.total;
     $("#stat-approved").textContent = stats.by_status.approved || 0;
     $("#stat-pending").textContent = (stats.by_status.pending_review || 0) + (stats.by_status.correction_requested || 0);
     $("#stat-exception").textContent = (stats.by_status.exception || 0) + (stats.by_status.rejected || 0);
     drawStatusChart(stats.by_status);
 
-    const invoices = await api("/invoices/");
+    const invoices = await api("/invoices/?mine=true");
     const recent = invoices.slice(0, 6);
     $("#recent-table tbody").innerHTML = recent.map((inv) => `
       <tr>
@@ -147,6 +155,11 @@ async function loadDashboard() {
     toast(err.message, "error");
   }
 }
+
+/* ---------- getting-started guide ---------- */
+$("#gs-upload-btn").addEventListener("click", () => {
+  document.querySelector('.nav-btn[data-view="upload"]').click();
+});
 
 /* ---------- upload & review ---------- */
 const dropzone = $("#dropzone");
@@ -211,8 +224,9 @@ function renderReview(result) {
 }
 
 $("#submit-review").addEventListener("click", async () => {
-  const reviewer = $("#reviewer").value.trim();
-  if (!reviewer) { toast("Reviewer name is required", "error"); return; }
+  // The reviewer is always the signed-in user; the server verifies it against the token.
+  const reviewer = localStorage.getItem("finpilot_name") || "";
+  if (!reviewer) { toast("Not signed in — please sign in again", "error"); return; }
   if (!state.lastUpload) { toast("Upload an invoice first", "error"); return; }
   try {
     await api(`/workflow/${state.lastUpload.invoice_id}/review`, {
@@ -352,18 +366,18 @@ async function ping() {
 }
 
 /* ---------- init ---------- */
-// Show signed-in user and wire logout
+// Show the signed-in reviewer in the (read-only) field and wire logout
 $("#user-chip").hidden = false;
 $("#user-name").textContent = localStorage.getItem("finpilot_name") || "";
+const signedInName = localStorage.getItem("finpilot_name");
+if (signedInName) $("#reviewer").value = signedInName;
+$("#reviewer").readOnly = true;
+
 $("#logout-btn").addEventListener("click", async () => {
   try { await api("/auth/logout", { method: "POST" }); } catch { /* token already dead */ }
   localStorage.clear();
   location.href = "/login";
 });
-
-// Prefill reviewer name from the signed-in user
-const savedName = localStorage.getItem("finpilot_name");
-if (savedName) $("#reviewer").value = savedName;
 
 loadDashboard();
 ping();

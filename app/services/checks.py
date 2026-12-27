@@ -6,8 +6,11 @@ from app.models.invoice import Invoice
 from app.models.workflow import InvoicePO, PurchaseOrder, Vendor
 
 GSTIN_RE = re.compile(r"\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]")
+# Official GST state codes: 01-10, 11-20 (Sikkim..Jharkhand, incl. Assam 18 and
+# West Bengal 19), 21-24, 26-27, 29-38, plus 97/99 for other territory/foreign.
 GSTIN_STATE_CODES = frozenset(
-    "01 02 03 04 05 06 07 08 09 10 21 22 23 24 26 27 29 30 31 32 33 34 35 36 37 38 97 99".split()
+    "01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 "
+    "21 22 23 24 26 27 29 30 31 32 33 34 35 36 37 38 97 99".split()
 )
 
 
@@ -65,11 +68,30 @@ def run_checks(db, inv: Invoice) -> list[dict]:
     po = db.get(PurchaseOrder, link.po_number) if link else None
     po_total = to_decimal(po.total_amount) if po else None
     matched = bool(po) and po.vendor_gstin == gstin and po_total == total
+    # One PO can only be billed in full once: after one invoice consumes it,
+    # a second full-value invoice against the same PO is an exception.
+    po_reused = False
+    if matched:
+        other_links = (
+            db.query(InvoicePO)
+            .filter(InvoicePO.po_number == po.po_number, InvoicePO.invoice_id != inv.id)
+            .all()
+        )
+        for other_link in other_links:
+            other = db.get(Invoice, other_link.invoice_id)
+            if other is None:
+                continue
+            other_total = to_decimal(other.total_amount)
+            if other_total == po_total and other.status not in ("rejected",):
+                po_reused = True
+                break
     if po:
         message = f"{po.po_number}: PO total {po_total}, invoice total {total}"
         if po.vendor_gstin != gstin:
             message += f" (PO vendor GSTIN {po.vendor_gstin})"
+        if po_reused:
+            message += f"; PO already fully billed by invoice #{other_link.invoice_id}"
     else:
         message = "No matching purchase order found"
-    add("po_match", matched, message)
+    add("po_match", matched and not po_reused, message)
     return results

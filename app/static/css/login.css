@@ -36,7 +36,7 @@
 .login-card h2 { font-size: 22px; margin-bottom: 4px; }
 .login-card .muted { margin-bottom: 22px; }
 
-.login-form label, #login-form label {
+.login-form label, #login-form label, #signup-form label {
   display: block;
   font-size: 12px;
   font-weight: 600;
@@ -45,8 +45,8 @@
   letter-spacing: 0.05em;
   margin: 14px 0 6px;
 }
-#login-form input { width: 100%; }
-#login-form .btn.full { width: 100%; margin-top: 22px; padding: 12px; font-size: 14px; }
+#login-form input, #signup-form input { width: 100%; }
+#login-form .btn.full, #signup-form .btn.full { width: 100%; margin-top: 22px; padding: 12px; font-size: 14px; }
 
 .form-error {
   margin-top: 12px;
@@ -58,6 +58,8 @@
   padding: 9px 12px;
 }
 .muted.small { margin-top: 22px; font-size: 12px; line-height: 1.7; }
+.muted.small a { color: var(--accent-2); font-weight: 600; text-decoration: none; }
+.muted.small a:hover { text-decoration: underline; }
 .muted.small code {
   background: #0a0906;
   border: 1px solid #3a3014;

@@ -18,7 +18,7 @@
         </div>
       </div>
 
-      <h2>Sign in</h2>
+      <h2 id="form-title">Sign in</h2>
       <p class="muted" id="login-hint">Use your reviewer credentials to continue.</p>
 
       <form id="login-form" autocomplete="on">
@@ -30,10 +30,25 @@
         <p class="form-error" id="login-error" hidden></p>
       </form>
 
-      <p class="muted small">
-        First run? Create the demo account:<br/>
-        <code>venv\Scripts\python create_user.py</code>
+      <form id="signup-form" autocomplete="on" hidden>
+        <label for="su-name">Full name</label>
+        <input type="text" id="su-name" name="name" placeholder="e.g. Priya Sharma" required maxlength="100" />
+        <label for="su-username">Username</label>
+        <input type="text" id="su-username" name="username" placeholder="letters, numbers, . _ -" required maxlength="50"
+               pattern="[A-Za-z0-9._-]{3,50}" autocomplete="username" />
+        <label for="su-password">Password</label>
+        <input type="password" id="su-password" name="password" placeholder="At least 6 characters" required
+               minlength="6" maxlength="200" autocomplete="new-password" />
+        <button type="submit" class="btn primary full" id="signup-btn">Create account</button>
+        <p class="form-error" id="signup-error" hidden></p>
+      </form>
+
+      <p class="muted small" id="mode-switch">
+        New here?
+        <a href="#" id="show-signup">Create an account</a>
+        <span id="show-login" hidden> · <a href="#">Back to sign in</a></span>
       </p>
+
     </section>
 
     <!-- Side art: invoice + coins, consistent with the dashboard hero -->

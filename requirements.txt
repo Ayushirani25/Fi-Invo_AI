@@ -7,3 +7,5 @@ pymupdf
 streamlit
 requests
 python-dotenv
+pytest
+httpx
