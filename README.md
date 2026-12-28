@@ -1,4 +1,4 @@
-# FinPilot AI
+# Fi-Invo AI
 
 FinPilot AI is a small accounts payable project. You upload an invoice PDF, it reads the details, runs a few checks and sends the invoice to a person for the final decision. Every action is saved in a history log.
 
